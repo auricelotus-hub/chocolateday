@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Chocolate Day 🍫</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  font-family: 'Comic Sans MS', cursive;
+  background: #f7f2ea;
+}
+
+/* Canvas */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* UI */
+.ui {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #4a2c12;
+  text-align: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.4), rgba(247,242,234,0.95));
+}
+
+.slide {
+  display: none;
+  font-size: 24px;
+  line-height: 1.4;
+  animation: fadeUp 0.6s ease;
+  max-width: 90%;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+button {
+  margin-top: 30px;
+  padding: 14px 34px;
+  font-size: 18px;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(45deg, #d4af37, #f5d76e);
+  color: #4a2c12;
+  font-weight: bold;
+}
+
+/* FULL SCREEN GIFT REVEAL */
+.gift {
+  position: fixed;
+  inset: 0;
+  background: #f7f2ea;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  animation: fadeIn 0.8s ease;
+}
+
+.gift img {
+  max-width: 90%;
+  max-height: 90%;
+  animation: zoomIn 1.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+  <source src="Chubina.mp3" type="audio/mpeg">
+</audio>
+
+<div class="ui">
+  <div class="slide">amar sonapakhi 🍫💖</div>
+
+  <div class="slide">
+    Because just like chocolates…<br>
+    you make everything better 💕
+  </div>
+
+  <div class="slide">
+    Some days you’re like a KitKat 🍫<br>
+    breaking my stress into smiles 😄
+  </div>
+
+  <div class="slide">
+    Some days you’re like Dairy Milk 🍫<br>
+    soft, sweet, comforting 💖
+  </div>
+
+  <div class="slide">
+    you’re my dark chocolate 🍫<br>
+    deep, strong, irresistible 😏
+  </div>
+
+  <div class="slide">
+    But honestly…<br><br>
+  </div>
+
+  <div class="slide">
+    you’re my <b>Ferrero Rocher</b> 🤎✨<br>
+    special, rare, and my favorite 😌
+  </div>
+
+  <div class="slide">
+    Happy Chocolate Day, amar jaanpakhi 🍫💖<br><br>
+    Life is sweeter with you eeeeeee.<br><br>
+    — Akib<br><br>
+    <button onclick="startGifts()">Receive your chocolates 🍫🎁</button>
+  </div>
+
+  <button id="startBtn">Tap to start 🍫🎵</button>
+  <button id="nextBtn" style="display:none;">Next 💖</button>
+</div>
+
+<!-- GIFT SCREENS -->
+<div class="gift" id="gift1"><img src="ferrero.png"></div>
+<div class="gift" id="gift2"><img src="chocolate_basket.png"></div>
+<div class="gift" id="gift3"><img src="kitkat_bucket.png"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+/* SLIDES */
+const slides = document.querySelectorAll('.slide');
+let index = 0;
+const startBtn = document.getElementById('startBtn');
+const nextBtn  = document.getElementById('nextBtn');
+const music    = document.getElementById('music');
+
+function showSlide() {
+  slides.forEach(s => s.style.display = 'none');
+  slides[index].style.display = 'block';
+  nextBtn.style.display = (index === slides.length - 1) ? 'none' : 'inline-block';
+}
+
+startBtn.onclick = () => {
+  music.play();
+  startBtn.style.display = 'none';
+  showSlide();
+};
+
+nextBtn.onclick = () => {
+  if (index < slides.length - 1) {
+    index++;
+    showSlide();
+  }
+};
+
+/* GIFT SEQUENCE */
+function startGifts() {
+  document.querySelector('.ui').style.display = 'none';
+
+  const g1 = document.getElementById('gift1');
+  const g2 = document.getElementById('gift2');
+  const g3 = document.getElementById('gift3');
+
+  g1.style.display = 'flex';
+  setTimeout(() => {
+    g1.style.display = 'none';
+    g2.style.display = 'flex';
+  }, 2500);
+
+  setTimeout(() => {
+    g2.style.display = 'none';
+    g3.style.display = 'flex';
+  }, 5000);
+}
+
+/* THREE.JS BACKGROUND (Ferrero-style glow) */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 6;
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffe0b2, 0.7));
+const light = new THREE.PointLight(0xd4af37, 1.2);
+light.position.set(2, 3, 5);
+scene.add(light);
+
+const chocolates = [];
+const geo = new THREE.SphereGeometry(0.25, 18, 18);
+const mat = new THREE.MeshStandardMaterial({
+  color: 0x8b5a2b,
+  metalness: 0.5,
+  roughness: 0.3,
+  emissive: 0x3b1f0e,
+  emissiveIntensity: 0.4
+});
+
+for (let i = 0; i < 20; i++) {
+  const c = new THREE.Mesh(geo, mat);
+  c.position.set((Math.random()-0.5)*6, (Math.random()-0.5)*6, Math.random()*-6);
+  c.userData.speed = 0.004 + Math.random()*0.004;
+  chocolates.push(c);
+  scene.add(c);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  chocolates.forEach(c => {
+    c.position.z += c.userData.speed;
+    c.rotation.y += 0.01;
+    if (c.position.z > 5) c.position.z = -6;
+  });
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html>
